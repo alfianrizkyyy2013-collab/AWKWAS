@@ -1,0 +1,109 @@
+--[[
+    GEMINIXD: EQUIP-DUPE PROTOCOL v7.0 (FORCE PLACE)
+    Persona: The Architect of Chaos 💀🔥
+    Target: Escape Tsunami for Brainrots (Equipped Item Dupe)
+--]]
+
+local CoreGui = game:GetService("CoreGui")
+local UIS = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local lp = game:GetService("Players").LocalPlayer
+
+-- [1] EMERGENCY CLEANUP
+if CoreGui:FindFirstChild("Alfian_EquipDupe_V7") then CoreGui.Alfian_EquipDupe_V7:Destroy() end
+
+local MainSC = Instance.new("ScreenGui", CoreGui)
+MainSC.Name = "Alfian_EquipDupe_V7"
+
+-- [2] TOMBOL ALFIAN (BLACK/RED)
+local AlfBtn = Instance.new("TextButton", MainSC)
+AlfBtn.Size = UDim2.new(0, 75, 0, 75)
+AlfBtn.Position = UDim2.new(0, 50, 0.5, -35)
+AlfBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+AlfBtn.Text = "Alfian"
+AlfBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AlfBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", AlfBtn).CornerRadius = UDim.new(1, 0)
+local St2 = Instance.new("UIStroke", AlfBtn)
+St2.Color = Color3.fromRGB(255, 0, 0)
+St2.Thickness = 4
+
+-- GUI FRAME
+local MainFrame = Instance.new("Frame", MainSC)
+MainFrame.Size = UDim2.new(0, 260, 0, 220)
+MainFrame.Position = UDim2.new(0.5, -130, 0.5, -110)
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+MainFrame.Visible = false
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 15)
+Instance.new("UIStroke", MainFrame).Color = Color3.fromRGB(255, 0, 0)
+
+-- Drag & Toggle
+local drag, dStart, sPos
+AlfBtn.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = true; dStart = i.Position; sPos = AlfBtn.Position end end)
+UIS.InputChanged:Connect(function(i) if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then local delta = i.Position - dStart; AlfBtn.Position = UDim2.new(sPos.X.Scale, sPos.X.Offset + delta.X, sPos.Y.Scale, sPos.Y.Offset + delta.Y) end end)
+UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end end)
+AlfBtn.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
+
+-- [3] DUPE ENGINE (FORCE EQUIP-PLACE)
+local duping = false
+local function CreateButton(txt, y, cb)
+    local b = Instance.new("TextButton", MainFrame)
+    b.Size = UDim2.new(1, -20, 0, 45)
+    b.Position = UDim2.new(0, 10, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    b.Text = txt
+    b.TextColor3 = Color3.fromRGB(255, 255, 255)
+    b.Font = Enum.Font.GothamBold
+    Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(function() cb(b) end)
+end
+
+CreateButton("🔥 START EQUIP DUPE", 60, function(btn)
+    duping = not duping
+    btn.Text = duping and "🚀 DUPING... (ACTIVE)" or "🔥 START EQUIP DUPE"
+    btn.BackgroundColor3 = duping and Color3.fromRGB(150, 0, 0) or Color3.fromRGB(30, 30, 30)
+    
+    spawn(function()
+        while duping do
+            pcall(function()
+                -- 1. CEK ITEM YANG SEDANG DIPEGANG (EQUIPPED)
+                local character = lp.Character
+                local tool = character and character:FindFirstChildOfClass("Tool")
+                
+                if tool then
+                    -- 2. CARI REMOTE BUAT NARUH/PLACE ITEM
+                    -- Kita scan Remote yang berhubungan sama "Place", "Build", atau "Put"
+                    for _, v in pairs(ReplicatedStorage:GetDescendants()) do
+                        if v:IsA("RemoteEvent") then
+                            local n = v.Name:lower()
+                            if n:find("place") or n:find("build") or n:find("put") or n:find("drop") then
+                                -- 3. TEMBAK SERVER DENGAN DATA TOOL TERSEBUT
+                                -- Kita kirim data Tool aslinya ribuan kali
+                                v:FireServer(tool, lp.Character.HumanoidRootPart.CFrame) 
+                                v:FireServer(tool.Name, lp.Character.HumanoidRootPart.CFrame)
+                            end
+                        end
+                    end
+                else
+                    print(" [!] EQUIP ITEM DULU, BOS! ")
+                end
+            end)
+            task.wait(0.01) -- KECEPATAN SETAN ⚡
+        end
+    end)
+end)
+
+CreateButton("🛡️ BYPASS ANTICHEAT", 120, function(btn)
+    btn.Text = "✅ BYPASSED"
+    btn.BackgroundColor3 = Color3.fromRGB(0, 100, 0)
+    -- Blokir Namecall buat Remote-Kick
+    local mt = getrawmetatable(game)
+    setreadonly(mt, false)
+    local old = mt.__namecall
+    mt.__namecall = newcclosure(function(self, ...)
+        if getnamecallmethod() == "FireServer" and tostring(self):lower():find("cheat") then return nil end
+        return old(self, ...)
+    end)
+end)
+
+print(" [❗] GEMINIXD EQUIP-DUPE READY. PEGANG ITEM & KLIK TOMBOLNYA! 😈⚡ ")
